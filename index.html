@@ -6,220 +6,78 @@
 <title>Vårrengjøringsvarsling Oslo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap');
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #f5f4f0;
-    --surface: #ffffff;
-    --border: #e2e0d8;
-    --text: #1a1a1a;
-    --muted: #6b6860;
-    --accent: #1a6b3c;
-    --accent-light: #e8f4ed;
-    --accent-border: #a8d4b8;
-    --blue: #185FA5;
-    --blue-light: #e6f1fb;
-    --warning: #92400e;
-    --warning-bg: #fef3c7;
+    --bg: #f5f4f0; --surface: #ffffff; --border: #e2e0d8;
+    --text: #1a1a1a; --muted: #6b6860;
+    --accent: #1a6b3c; --accent-light: #e8f4ed; --accent-border: #a8d4b8;
+    --blue: #185FA5; --blue-light: #e6f1fb;
+    --warning: #92400e; --warning-bg: #fef3c7;
+    --info: #1e40af; --info-bg: #eff6ff; --info-border: #bfdbfe;
   }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-
-  header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 1.25rem 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .logo {
-    width: 32px; height: 32px;
-    background: var(--accent);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-  }
-
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .logo svg { width: 18px; height: 18px; fill: white; }
-
   header h1 { font-size: 16px; font-weight: 500; }
   header p { font-size: 13px; color: var(--muted); }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    height: calc(100vh - 65px);
-  }
-
-  .sidebar {
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .section-label {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-
+  .layout { display: grid; grid-template-columns: 340px 1fr; height: calc(100vh - 65px); }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
   .field { margin-bottom: 10px; }
   .field label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 5px; }
-
-  input[type=text], input[type=email], input[type=number] {
-    width: 100%;
-    padding: 9px 11px;
-    font-size: 14px;
-    font-family: 'DM Sans', sans-serif;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg);
-    color: var(--text);
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-
-  input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(26,107,60,0.12);
-  }
-
+  input[type=text], input[type=email], input[type=number] { width: 100%; padding: 9px 11px; font-size: 14px; font-family: 'DM Sans', sans-serif; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); transition: border-color 0.15s, box-shadow 0.15s; }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,107,60,0.12); }
   .row2 { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
-
-  .btn {
-    width: 100%;
-    padding: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'DM Sans', sans-serif;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-
+  .btn { width: 100%; padding: 10px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; transition: opacity 0.15s; }
   .btn:hover { opacity: 0.88; }
   .btn:disabled { opacity: 0.5; cursor: default; }
-
-  #status {
-    font-size: 13px;
-    color: var(--muted);
-    min-height: 18px;
-    text-align: center;
-  }
-
+  .btn-outline { background: var(--surface); color: var(--accent); border: 1px solid var(--accent-border); }
+  .btn-outline:hover { background: var(--accent-light); opacity: 1; }
+  #status { font-size: 13px; color: var(--muted); min-height: 18px; text-align: center; }
   .divider { border: none; border-top: 1px solid var(--border); }
-
-  .results-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-
-  .badge {
-    font-size: 11px;
-    font-weight: 500;
-    padding: 3px 9px;
-    border-radius: 99px;
-    background: var(--warning-bg);
-    color: var(--warning);
-  }
-
-  .badge-green {
-    background: var(--accent-light);
-    color: var(--accent);
-  }
-
-  .result-item {
-    padding: 9px 0;
-    border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background 0.1s;
-  }
-
+  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 99px; background: var(--warning-bg); color: var(--warning); }
+  .badge-green { background: var(--accent-light); color: var(--accent); }
+  .result-item { padding: 9px 0; border-bottom: 1px solid var(--border); }
   .result-item:last-child { border-bottom: none; }
-  .result-item:hover { background: var(--bg); border-radius: 6px; padding-left: 6px; }
-
   .result-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
   .result-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
-
-  .email-box {
-    background: var(--accent-light);
-    border: 1px solid var(--accent-border);
-    border-radius: 10px;
-    padding: 1rem;
-  }
-
-  .email-box p {
-    font-size: 13px;
-    color: var(--accent);
-    margin-bottom: 10px;
-    line-height: 1.5;
-  }
-
-  .mailto-btn {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'DM Sans', sans-serif;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    margin-top: 8px;
-    transition: opacity 0.15s;
-  }
-
-  .mailto-btn:hover { opacity: 0.88; }
-
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; user-select: none; }
+  .toggle-row span { font-size: 13px; color: var(--text); }
+  .toggle-row small { font-size: 11px; color: var(--muted); display: block; }
+  .toggle { position: relative; width: 36px; height: 20px; background: var(--border); border-radius: 99px; transition: background 0.2s; flex-shrink: 0; }
+  .toggle.on { background: var(--accent); }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: white; border-radius: 50%; transition: transform 0.2s; }
+  .toggle.on::after { transform: translateX(16px); }
+  .notif-box { background: var(--info-bg); border: 1px solid var(--info-border); border-radius: 10px; padding: 1rem; }
+  .notif-box p { font-size: 13px; color: var(--info); margin-bottom: 10px; line-height: 1.5; }
+  .notif-box .field label { color: var(--info); }
+  .notif-status { font-size: 12px; margin-top: 8px; min-height: 16px; color: var(--accent); }
+  .notif-status.error { color: #b91c1c; }
+  .alert-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-info { font-size: 12px; color: var(--text); line-height: 1.5; }
+  .alert-info small { color: var(--muted); display: block; }
+  .alert-remove { font-size: 11px; color: #b91c1c; cursor: pointer; white-space: nowrap; border: none; background: none; padding: 2px 6px; border-radius: 4px; }
+  .alert-remove:hover { background: #fee2e2; }
+  #mapContainer { position: relative; width: 100%; height: 100%; }
   #map { width: 100%; height: 100%; }
-
-  .empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--muted);
-    text-align: center;
-    padding: 2rem;
-  }
-
-  .empty-icon {
-    width: 48px; height: 48px;
-    background: var(--border);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 1rem;
-    font-size: 22px;
-  }
-
-  .empty-state p { font-size: 14px; line-height: 1.6; }
-
+  #mapLoading { position: absolute; inset: 0; background: rgba(245,244,240,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; gap: 12px; }
+  #mapLoading p { font-size: 13px; color: var(--muted); }
+  .spinner { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .map-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 2rem; background: #efefeb; }
+  .map-placeholder-icon { width: 48px; height: 48px; background: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 22px; }
+  .map-placeholder p { font-size: 14px; line-height: 1.6; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+  .modal { background: var(--surface); border-radius: 12px; padding: 1.5rem; width: 340px; max-width: 95vw; border: 1px solid var(--border); }
+  .modal h2 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 8px; margin-top: 1rem; }
   @media (max-width: 700px) {
     .layout { grid-template-columns: 1fr; grid-template-rows: auto 400px; }
     .sidebar { height: auto; overflow-y: visible; }
@@ -259,6 +117,19 @@
 
     <hr class="divider" />
 
+    <div>
+      <div class="section-label">Kartlag</div>
+      <div class="toggle-row" id="osloToggleRow">
+        <div>
+          <span>Vis alle aktiviteter i Oslo</span>
+          <small>Alle planlagte veier markert på kartet</small>
+        </div>
+        <div class="toggle" id="osloToggle"></div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
     <div id="resultsSection" style="display:none;">
       <div class="results-header">
         <div class="section-label" style="margin:0;">Aktiviteter funnet</div>
@@ -267,230 +138,340 @@
       <div id="resultsList"></div>
     </div>
 
-    <div id="emailSection" style="display:none;">
+    <div id="notifSection" style="display:none;">
       <hr class="divider" style="margin-bottom:1rem;" />
-      <div class="email-box">
-        <p>Få aktivitetene tilsendt på e-post. Fyll inn adressen din og trykk på knappen.</p>
+      <div class="section-label">Varsling</div>
+      <div class="notif-box">
+        <p>Få varsel <strong>7 dager</strong> og <strong>24 timer</strong> før vårrengjøring i ditt område.</p>
         <div class="field">
-          <label>Din e-postadresse</label>
-          <input type="email" id="emailInput" placeholder="din@epost.no" />
+          <label>E-postadresse (for e-postvarsling)</label>
+          <input type="email" id="notifEmail" placeholder="din@epost.no" />
         </div>
-        <a id="mailtoLink" class="mailto-btn" href="#">Send varsel til meg →</a>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-outline" id="btnEmail" style="flex:1; font-size:13px; padding:8px;">📧 E-post</button>
+          <button class="btn btn-outline" id="btnPush" style="flex:1; font-size:13px; padding:8px;">🔔 Push-varsel</button>
+        </div>
+        <div id="notifStatus" class="notif-status"></div>
+      </div>
+
+      <div id="registeredSection" style="display:none; margin-top:1rem;">
+        <div class="section-label">Aktive varsler</div>
+        <div id="alertsList"></div>
       </div>
     </div>
 
   </div>
 
   <div id="mapContainer">
-    <div class="empty-state" id="emptyState">
-      <div class="empty-icon">🗺</div>
+    <div class="map-placeholder" id="placeholder">
+      <div class="map-placeholder-icon">🗺</div>
       <p>Skriv inn en adresse og trykk Søk<br>for å se vårrengjøringsaktiviteter i nærheten.</p>
     </div>
-    <div id="map" style="display:none;"></div>
+    <div id="map" style="display:none; width:100%; height:100%;"></div>
+    <div id="mapLoading" style="display:none;">
+      <div class="spinner"></div>
+      <p id="mapLoadingText">Laster kart...</p>
+    </div>
+  </div>
+</div>
+
+<!-- EmailJS konfigurasjon modal -->
+<div class="modal-overlay" id="emailjsModal" style="display:none;">
+  <div class="modal">
+    <h2>Sett opp e-postvarsling</h2>
+    <p>Du trenger en gratis konto på <a href="https://emailjs.com" target="_blank" style="color:var(--blue);">emailjs.com</a> for å sende e-poster direkte fra appen. Se instruksjon nedenfor.</p>
+    <div class="field">
+      <label>Public Key</label>
+      <input type="text" id="ejsPublicKey" placeholder="f.eks. aBcDeFgHiJkLmNoPq" />
+    </div>
+    <div class="field">
+      <label>Service ID</label>
+      <input type="text" id="ejsServiceId" placeholder="f.eks. service_xxxxxxx" />
+    </div>
+    <div class="field">
+      <label>Template ID</label>
+      <input type="text" id="ejsTemplateId" placeholder="f.eks. template_xxxxxxx" />
+    </div>
+    <div class="modal-btns">
+      <button class="btn" id="ejsSaveBtn" style="flex:1;">Lagre og fortsett</button>
+      <button class="btn btn-outline" id="ejsCancelBtn" style="flex:1;">Avbryt</button>
+    </div>
+    <p style="margin-top:1rem; font-size:11px; color:var(--muted);">Nøklene lagres kun i din nettleser (localStorage) og sendes aldri til andre.</p>
   </div>
 </div>
 
 <script>
 const API_URL = 'https://services1.arcgis.com/6Zl7StNfHYXR0QK8/arcgis/rest/services/V%C3%A5rrengj%C3%B8ringsaktiviteter_i_Oslo_byomr%C3%A5der_(publikumsvisning)/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson&resultRecordCount=2000';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const MS_7DAYS = 7 * 24 * 60 * 60 * 1000;
+const MS_24H   = 24 * 60 * 60 * 1000;
 
-let map = null;
-let allFeatures = [];
-let layers = [];
-let circleLayer = null;
-let userMarker = null;
-let foundActivities = [];
-let mapInitialized = false;
+let map = null, allFeatures = [], searchLayers = [], osloLayers = [];
+let circleLayer = null, userMarker = null, foundActivities = [];
+let mapInitialized = false, osloLayerOn = false, checkTimer = null;
+let registeredAlerts = JSON.parse(localStorage.getItem('varsel_alerts') || '[]');
+
+// ── EmailJS ──────────────────────────────────────────────
+function getEjsConfig() {
+  return { publicKey: localStorage.getItem('ejs_public')||'', serviceId: localStorage.getItem('ejs_service')||'', templateId: localStorage.getItem('ejs_template')||'' };
+}
+function ejsConfigured() { const c=getEjsConfig(); return c.publicKey&&c.serviceId&&c.templateId; }
+
+// ── Map ──────────────────────────────────────────────────
+function showMapLoading(txt) { document.getElementById('mapLoadingText').textContent=txt||'Laster...'; document.getElementById('mapLoading').style.display='flex'; }
+function hideMapLoading() { document.getElementById('mapLoading').style.display='none'; }
 
 function initMap() {
   if (mapInitialized) return;
-  document.getElementById('emptyState').style.display = 'none';
-  document.getElementById('map').style.display = 'block';
-  map = L.map('map').setView([59.9139, 10.7522], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>'
-  }).addTo(map);
-  mapInitialized = true;
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('map').style.display='block';
+  map = L.map('map').setView([59.9139,10.7522],12);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri',maxZoom:16}).addTo(map);
+  mapInitialized=true;
 }
 
 async function fetchData() {
-  if (allFeatures.length > 0) return;
-  const res = await fetch(API_URL);
-  const data = await res.json();
-  allFeatures = data.features || [];
+  if (allFeatures.length>0) return;
+  const res=await fetch(API_URL); const data=await res.json(); allFeatures=data.features||[];
 }
 
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+function haversine(lat1,lon1,lat2,lon2) {
+  const R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
-function getCoords(feat) {
-  const g = feat.geometry;
-  if (!g) return null;
-  if (g.type === 'Point') return g.coordinates;
-  if (g.type === 'LineString') return g.coordinates[0];
-  if (g.type === 'MultiLineString') return g.coordinates[0][0];
+function getCoords(f) {
+  const g=f.geometry; if(!g) return null;
+  if(g.type==='Point') return g.coordinates;
+  if(g.type==='LineString') return g.coordinates[0];
+  if(g.type==='MultiLineString') return g.coordinates[0][0];
   return null;
 }
 
 function formatDate(ts) {
-  if (!ts) return '–';
-  return new Date(ts).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+  if(!ts) return '–';
+  return new Date(ts).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
 }
 
-function clearLayers() {
-  layers.forEach(l => map.removeLayer(l));
-  layers = [];
-  if (circleLayer) { map.removeLayer(circleLayer); circleLayer = null; }
-  if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+function addFeatureToMap(f,color,arr) {
+  const g=f.geometry,p=f.properties; if(!g) return;
+  const opts={color,weight:3,opacity:0.75}; let layer;
+  if(g.type==='LineString') layer=L.polyline(g.coordinates.map(c=>[c[1],c[0]]),opts);
+  else if(g.type==='MultiLineString') layer=L.polyline(g.coordinates.map(s=>s.map(c=>[c[1],c[0]])),opts);
+  else if(g.type==='Point') layer=L.circleMarker([g.coordinates[1],g.coordinates[0]],{radius:6,...opts,fillOpacity:0.9});
+  else layer=L.geoJSON(g,{style:opts});
+  const streets=p.addresses?p.addresses.split(',').slice(0,3).join('<br>'):'';
+  layer.bindPopup(`<strong>${p.title||'Vårrengjøring'}</strong><br><span style="color:#555;font-size:12px;">${formatDate(p.expectedSetUpDate)}</span>${streets?'<br><br>'+streets:''}`);
+  layer.addTo(map); arr.push(layer);
 }
 
-async function geocode(address) {
-  const url = `${NOMINATIM}?q=${encodeURIComponent(address + ', Oslo, Norge')}&format=json&limit=1`;
-  const res = await fetch(url, { headers: { 'Accept-Language': 'nb' } });
-  const data = await res.json();
-  if (!data.length) return null;
-  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+function clearSearchLayers() {
+  searchLayers.forEach(l=>map.removeLayer(l)); searchLayers=[];
+  if(circleLayer){map.removeLayer(circleLayer);circleLayer=null;}
+  if(userMarker){map.removeLayer(userMarker);userMarker=null;}
+}
+function clearOsloLayers() { osloLayers.forEach(l=>map.removeLayer(l)); osloLayers=[]; }
+
+async function geocode(addr) {
+  const url=`${NOMINATIM}?q=${encodeURIComponent(addr+', Oslo, Norge')}&format=json&limit=1`;
+  const res=await fetch(url,{headers:{'Accept-Language':'nb'}}); const data=await res.json();
+  if(!data.length) return null;
+  return {lat:parseFloat(data[0].lat),lon:parseFloat(data[0].lon)};
 }
 
-function buildEmailBody(address, radius) {
-  let body = `Hei!\n\nHer er en oversikt over planlagte vårrengjøringsaktiviteter nær ${address} (innen ${radius} meter).\n\n`;
-  foundActivities.forEach((f, i) => {
-    const p = f.properties;
-    const streets = p.addresses ? p.addresses.split(',').slice(0,4).join(', ') : '';
-    body += `${i+1}. ${p.title || 'Vårrengjøring'}\n`;
-    body += `   Dato: ${formatDate(p.expectedSetUpDate)}\n`;
-    if (streets) body += `   Gater: ${streets}\n`;
-    body += '\n';
-  });
-  body += `Data hentet fra Oslo kommune.\nSe kart: https://oslo.hub.arcgis.com`;
-  return body;
+// ── Oslo toggle ──────────────────────────────────────────
+async function toggleOslo() {
+  osloLayerOn=!osloLayerOn;
+  document.getElementById('osloToggle').classList.toggle('on',osloLayerOn);
+  if(!osloLayerOn){clearOsloLayers();return;}
+  initMap(); showMapLoading('Laster alle aktiviteter i Oslo...');
+  try{await fetchData();}catch(e){hideMapLoading();osloLayerOn=false;document.getElementById('osloToggle').classList.remove('on');alert('Kunne ikke hente data.');return;}
+  allFeatures.forEach(f=>addFeatureToMap(f,'#c05a00',osloLayers));
+  hideMapLoading();
 }
+document.getElementById('osloToggleRow').addEventListener('click',toggleOslo);
 
-function updateMailto() {
-  const email = document.getElementById('emailInput').value.trim();
-  const address = document.getElementById('address').value.trim();
-  const radius = document.getElementById('radius').value;
-  const subject = encodeURIComponent(`Vårrengjøring nær ${address}`);
-  const body = encodeURIComponent(buildEmailBody(address, radius));
-  document.getElementById('mailtoLink').href = `mailto:${email || ''}?subject=${subject}&body=${body}`;
-}
-
-document.getElementById('emailInput').addEventListener('input', updateMailto);
-
+// ── Search ───────────────────────────────────────────────
 document.getElementById('searchBtn').addEventListener('click', async () => {
-  const address = document.getElementById('address').value.trim();
-  const radius = parseInt(document.getElementById('radius').value) || 500;
-  const status = document.getElementById('status');
-  const btn = document.getElementById('searchBtn');
+  const address=document.getElementById('address').value.trim();
+  const radius=parseInt(document.getElementById('radius').value)||500;
+  const status=document.getElementById('status');
+  const btn=document.getElementById('searchBtn');
+  if(!address){status.textContent='Skriv inn en adresse.';return;}
+  btn.disabled=true; status.textContent='Søker opp adresse...';
+  const loc=await geocode(address);
+  if(!loc){status.textContent='Fant ikke adressen. Prøv igjen.';btn.disabled=false;return;}
+  status.textContent='Henter aktivitetsdata...'; showMapLoading('Henter aktivitetsdata...');
+  try{await fetchData();}catch(e){status.textContent='Kunne ikke hente data.';hideMapLoading();btn.disabled=false;return;}
+  initMap(); clearSearchLayers();
+  userMarker=L.marker([loc.lat,loc.lon],{icon:L.divIcon({html:`<div style="width:14px;height:14px;background:#185FA5;border:3px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,iconSize:[14,14],iconAnchor:[7,7],className:''})}).addTo(map).bindPopup(`<strong>${address}</strong>`);
+  circleLayer=L.circle([loc.lat,loc.lon],{radius,color:'#185FA5',fillColor:'#B5D4F4',fillOpacity:0.12,weight:1.5,dashArray:'4 4'}).addTo(map);
+  searchLayers.push(circleLayer);
+  foundActivities=allFeatures.filter(f=>{const c=getCoords(f);return c&&haversine(loc.lat,loc.lon,c[1],c[0])<=radius;});
+  foundActivities.forEach(f=>addFeatureToMap(f,'#1a6b3c',searchLayers));
+  map.fitBounds(L.circle([loc.lat,loc.lon],{radius}).getBounds(),{padding:[30,30]});
+  hideMapLoading();
 
-  if (!address) { status.textContent = 'Skriv inn en adresse.'; return; }
+  const countBadge=document.getElementById('countBadge');
+  const resultsSection=document.getElementById('resultsSection');
+  const notifSection=document.getElementById('notifSection');
+  const resultsList=document.getElementById('resultsList');
 
-  btn.disabled = true;
-  status.textContent = 'Søker opp adresse...';
+  countBadge.textContent=`${foundActivities.length} aktiviteter`;
+  countBadge.className=foundActivities.length>0?'badge badge-green':'badge';
+  resultsSection.style.display='block';
 
-  const loc = await geocode(address);
-  if (!loc) {
-    status.textContent = 'Fant ikke adressen. Prøv igjen.';
-    btn.disabled = false;
-    return;
-  }
-
-  status.textContent = 'Henter aktivitetsdata...';
-  try { await fetchData(); } catch(e) {
-    status.textContent = 'Kunne ikke hente data. Sjekk internettforbindelsen.';
-    btn.disabled = false;
-    return;
-  }
-
-  initMap();
-  clearLayers();
-
-  const icon = L.divIcon({
-    html: `<div style="width:14px;height:14px;background:#185FA5;border:3px solid white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
-    iconSize: [14,14], iconAnchor: [7,7], className: ''
-  });
-
-  userMarker = L.marker([loc.lat, loc.lon], { icon })
-    .addTo(map)
-    .bindPopup(`<strong>${address}</strong>`);
-
-  circleLayer = L.circle([loc.lat, loc.lon], {
-    radius,
-    color: '#185FA5',
-    fillColor: '#B5D4F4',
-    fillOpacity: 0.12,
-    weight: 1.5,
-    dashArray: '4 4'
-  }).addTo(map);
-  layers.push(circleLayer);
-
-  foundActivities = allFeatures.filter(f => {
-    const c = getCoords(f);
-    if (!c) return false;
-    return haversine(loc.lat, loc.lon, c[1], c[0]) <= radius;
-  });
-
-  foundActivities.forEach(f => {
-    const g = f.geometry;
-    const p = f.properties;
-    let layer;
-    const opts = { color: '#1a6b3c', weight: 4, opacity: 0.8 };
-    if (g.type === 'LineString') {
-      layer = L.polyline(g.coordinates.map(c => [c[1], c[0]]), opts);
-    } else if (g.type === 'MultiLineString') {
-      layer = L.polyline(g.coordinates.map(seg => seg.map(c => [c[1], c[0]])), opts);
-    } else if (g.type === 'Point') {
-      layer = L.circleMarker([g.coordinates[1], g.coordinates[0]], { radius: 7, ...opts, fillOpacity: 0.9 });
-    } else {
-      layer = L.geoJSON(g, { style: opts });
-    }
-    const streets = p.addresses ? p.addresses.split(',').slice(0,3).join('<br>') : '';
-    layer.bindPopup(`<strong>${p.title || 'Vårrengjøring'}</strong><br><span style="color:#555;font-size:12px;">${formatDate(p.expectedSetUpDate)}</span>${streets ? '<br><br>' + streets : ''}`);
-    layer.addTo(map);
-    layers.push(layer);
-  });
-
-  map.fitBounds(L.circle([loc.lat, loc.lon], { radius }).getBounds(), { padding: [30, 30] });
-
-  const resultsList = document.getElementById('resultsList');
-  const countBadge = document.getElementById('countBadge');
-  const resultsSection = document.getElementById('resultsSection');
-  const emailSection = document.getElementById('emailSection');
-
-  countBadge.textContent = `${foundActivities.length} aktiviteter`;
-  countBadge.className = foundActivities.length > 0 ? 'badge badge-green' : 'badge';
-  resultsSection.style.display = 'block';
-
-  if (foundActivities.length === 0) {
-    resultsList.innerHTML = `<p style="font-size:13px;color:#6b6860;padding:8px 0;">Ingen planlagte aktiviteter i dette området.</p>`;
-    emailSection.style.display = 'none';
+  if(foundActivities.length===0){
+    resultsList.innerHTML=`<p style="font-size:13px;color:#6b6860;padding:8px 0;">Ingen planlagte aktiviteter i dette området.</p>`;
+    notifSection.style.display='none';
   } else {
-    resultsList.innerHTML = foundActivities.slice(0, 10).map(f => {
-      const p = f.properties;
-      const streets = p.addresses ? p.addresses.split(',').slice(0,2).join(', ') + (p.addresses.split(',').length > 2 ? '…' : '') : '';
-      return `<div class="result-item">
-        <div class="result-title">${p.title || 'Vårrengjøring'}</div>
-        <div class="result-meta">${formatDate(p.expectedSetUpDate)}${streets ? '<br>' + streets : ''}</div>
-      </div>`;
-    }).join('') + (foundActivities.length > 10
-      ? `<p style="font-size:12px;color:#6b6860;padding:8px 0 0;">+ ${foundActivities.length - 10} flere</p>`
-      : '');
-    emailSection.style.display = 'block';
-    updateMailto();
+    resultsList.innerHTML=foundActivities.slice(0,10).map(f=>{
+      const p=f.properties;
+      const streets=p.addresses?p.addresses.split(',').slice(0,2).join(', ')+(p.addresses.split(',').length>2?'…':''):'';
+      return `<div class="result-item"><div class="result-title">${p.title||'Vårrengjøring'}</div><div class="result-meta">${formatDate(p.expectedSetUpDate)}${streets?'<br>'+streets:''}</div></div>`;
+    }).join('')+(foundActivities.length>10?`<p style="font-size:12px;color:#6b6860;padding:8px 0 0;">+ ${foundActivities.length-10} flere</p>`:'');
+    notifSection.style.display='block';
+    const savedEmail=localStorage.getItem('varsel_email')||'';
+    if(savedEmail) document.getElementById('notifEmail').value=savedEmail;
   }
 
-  status.textContent = '';
-  btn.disabled = false;
+  window._currentSearch={address,radius,lat:loc.lat,lon:loc.lon};
+  renderAlerts();
+  status.textContent=''; btn.disabled=false;
 });
 
-document.getElementById('address').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('searchBtn').click();
+document.getElementById('address').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchBtn').click();});
+
+// ── Push ─────────────────────────────────────────────────
+async function requestPush() {
+  if(!('Notification' in window)) return false;
+  if(Notification.permission==='granted') return true;
+  return (await Notification.requestPermission())==='granted';
+}
+function sendPush(title,body) {
+  if(Notification.permission!=='granted') return;
+  new Notification(title,{body,icon:'https://cdn-icons-png.flaticon.com/512/684/684908.png'});
+}
+
+// ── Email ─────────────────────────────────────────────────
+async function sendEmail(toEmail,subject,message) {
+  const c=getEjsConfig(); if(!ejsConfigured()) return false;
+  emailjs.init(c.publicKey);
+  try{await emailjs.send(c.serviceId,c.templateId,{to_email:toEmail,subject,message});return true;}
+  catch(e){console.error('EmailJS:',e);return false;}
+}
+
+// ── Alerts ────────────────────────────────────────────────
+function saveAlerts(){localStorage.setItem('varsel_alerts',JSON.stringify(registeredAlerts));}
+
+function registerAlert(type) {
+  const ctx=window._currentSearch;
+  if(!ctx){document.getElementById('notifStatus').textContent='Søk etter en adresse først.';document.getElementById('notifStatus').className='notif-status error';return;}
+  const email=document.getElementById('notifEmail').value.trim();
+  const notifStatus=document.getElementById('notifStatus');
+
+  if(type==='email'){
+    if(!email){notifStatus.textContent='Fyll inn e-postadresse.';notifStatus.className='notif-status error';return;}
+    if(!ejsConfigured()){document.getElementById('emailjsModal').style.display='flex';return;}
+    localStorage.setItem('varsel_email',email);
+  }
+
+  if(type==='push'){
+    requestPush().then(granted=>{
+      if(!granted){notifStatus.textContent='Push-varsler ikke tillatt av nettleseren.';notifStatus.className='notif-status error';return;}
+      finishRegister(type,email,ctx,notifStatus);
+    });
+    return;
+  }
+  finishRegister(type,email,ctx,notifStatus);
+}
+
+function finishRegister(type,email,ctx,notifStatus) {
+  const exists=registeredAlerts.some(a=>a.address===ctx.address&&a.radius===ctx.radius&&a.type===type&&(!email||a.email===email));
+  if(exists){notifStatus.textContent='Varsel allerede registrert for dette søket.';notifStatus.className='notif-status';return;}
+  registeredAlerts.push({id:Date.now(),type,email:email||null,address:ctx.address,radius:ctx.radius,lat:ctx.lat,lon:ctx.lon,sent7days:[],sent24h:[]});
+  saveAlerts();
+  notifStatus.textContent=type==='email'?`E-postvarsel registrert for ${ctx.address}.`:`Push-varsel registrert for ${ctx.address}.`;
+  notifStatus.className='notif-status';
+  renderAlerts(); scheduleChecks();
+}
+
+function removeAlert(id){registeredAlerts=registeredAlerts.filter(a=>a.id!==id);saveAlerts();renderAlerts();}
+
+function renderAlerts() {
+  const section=document.getElementById('registeredSection');
+  const list=document.getElementById('alertsList');
+  if(registeredAlerts.length===0){section.style.display='none';return;}
+  section.style.display='block';
+  list.innerHTML=registeredAlerts.map(a=>`
+    <div class="alert-item">
+      <div class="alert-info">
+        <span>${a.type==='email'?'📧':'🔔'} ${a.address} (${a.radius}m)</span>
+        <small>${a.type==='email'?a.email:'Push-varsel i nettleser'}</small>
+      </div>
+      <button class="alert-remove" onclick="removeAlert(${a.id})">Fjern</button>
+    </div>`).join('');
+}
+
+// ── Check loop ────────────────────────────────────────────
+async function checkAlerts() {
+  if(registeredAlerts.length===0) return;
+  try{await fetchData();}catch(e){return;}
+  const now=Date.now();
+  for(const alert of registeredAlerts){
+    const nearby=allFeatures.filter(f=>{const c=getCoords(f);return c&&haversine(alert.lat,alert.lon,c[1],c[0])<=alert.radius;});
+    for(const f of nearby){
+      const p=f.properties; const actId=String(p.id||p.ObjectId); const t=p.expectedSetUpDate; if(!t) continue;
+      const msLeft=t-now;
+      const in7d=msLeft>0&&msLeft<=(MS_7DAYS)&&msLeft>(MS_7DAYS-8*3600*1000);
+      const in24h=msLeft>0&&msLeft<=MS_24H&&msLeft>(MS_24H-8*3600*1000);
+      const streets=p.addresses?p.addresses.split(',').slice(0,3).join(', '):'';
+      if(in7d&&!alert.sent7days.includes(actId)){
+        const title=`7 dager til vårrengjøring – ${alert.address}`;
+        const body=`${p.title||'Vårrengjøring'} planlagt ${formatDate(t)}.\n${streets}\n\nHusk å flytte bilen!`;
+        if(alert.type==='push') sendPush(title,body);
+        if(alert.type==='email'&&alert.email) await sendEmail(alert.email,title,body);
+        alert.sent7days.push(actId); saveAlerts();
+      }
+      if(in24h&&!alert.sent24h.includes(actId)){
+        const title=`24 timer til vårrengjøring – ${alert.address}`;
+        const body=`Rengjøring starter ${formatDate(t)}.\n${streets}\n\nFlytt bilen snarest!`;
+        if(alert.type==='push') sendPush(title,body);
+        if(alert.type==='email'&&alert.email) await sendEmail(alert.email,title,body);
+        alert.sent24h.push(actId); saveAlerts();
+      }
+    }
+  }
+}
+
+function scheduleChecks(){if(checkTimer)return;checkAlerts();checkTimer=setInterval(checkAlerts,CHECK_INTERVAL_MS);}
+
+// ── EmailJS modal ─────────────────────────────────────────
+document.getElementById('ejsSaveBtn').addEventListener('click',()=>{
+  const pub=document.getElementById('ejsPublicKey').value.trim();
+  const svc=document.getElementById('ejsServiceId').value.trim();
+  const tpl=document.getElementById('ejsTemplateId').value.trim();
+  if(!pub||!svc||!tpl){alert('Fyll inn alle tre felt.');return;}
+  localStorage.setItem('ejs_public',pub); localStorage.setItem('ejs_service',svc); localStorage.setItem('ejs_template',tpl);
+  document.getElementById('emailjsModal').style.display='none';
+  document.getElementById('notifStatus').textContent='EmailJS konfigurert! Prøv å registrere varselet på nytt.';
+  document.getElementById('notifStatus').className='notif-status';
 });
+document.getElementById('ejsCancelBtn').addEventListener('click',()=>{document.getElementById('emailjsModal').style.display='none';});
+
+// Prefill modal
+const saved=getEjsConfig();
+if(saved.publicKey) document.getElementById('ejsPublicKey').value=saved.publicKey;
+if(saved.serviceId) document.getElementById('ejsServiceId').value=saved.serviceId;
+if(saved.templateId) document.getElementById('ejsTemplateId').value=saved.templateId;
+
+document.getElementById('btnEmail').addEventListener('click',()=>registerAlert('email'));
+document.getElementById('btnPush').addEventListener('click',()=>registerAlert('push'));
+
+renderAlerts();
+if(registeredAlerts.length>0) scheduleChecks();
 </script>
 </body>
 </html>
